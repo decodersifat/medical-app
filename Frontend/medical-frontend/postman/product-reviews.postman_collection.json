@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "Product Reviews API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "product-reviews-collection"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "productId", "value": "<PRODUCT_UUID>" },
+  ],
+  "item": [
+    {
+      "name": "Get Product Reviews (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/public/reviews/product/{{productId}}?page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["public","reviews","product","{{productId}}"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {},
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"review-uuid-1\",\n      \"productId\": \"{{productId}}\",\n      \"userId\": \"user-uuid-1\",\n      \"rating\": 5,\n      \"title\": \"Great product\",\n      \"comment\": \"Worked well for me\",\n      \"status\": \"approved\",\n      \"isVerifiedPurchase\": true,\n      \"createdAt\": \"2026-05-01T12:00:00.000Z\"\n    }\n  ],\n  \"page\": 1,\n  \"limit\": 10,\n  \"total\": 1\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Product Rating Summary (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/public/reviews/product/{{productId}}/summary", "host": ["{{baseUrl}}"], "path": ["public","reviews","product","{{productId}}","summary"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"averageRating\": 4.6,\n  \"reviewsCount\": 25,\n  \"distribution\": { \"5\": 15, \"4\": 6, \"3\": 2, \"2\": 1, \"1\": 1 }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Mark Review Helpful (public)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/public/reviews/<REVIEW_UUID>/helpful", "host": ["{{baseUrl}}"], "path": ["public","reviews","<REVIEW_UUID>","helpful"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{ \"success\": true }"
+        }
+      ]
+    },
+    {
+      "name": "Create Review (auth)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"rating\": 5,\n  \"title\": \"Excellent\",\n  \"comment\": \"Highly recommend\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/reviews", "host": ["{{baseUrl}}"], "path": ["reviews"] }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"id\": \"new-review-uuid\",\n  \"productId\": \"{{productId}}\",\n  \"userId\": \"current-user-uuid\",\n  \"rating\": 5,\n  \"title\": \"Excellent\",\n  \"comment\": \"Highly recommend\",\n  \"status\": \"pending\",\n  \"isVerifiedPurchase\": false,\n  \"createdAt\": \"2026-05-26T12:00:00.000Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get My Review (auth)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" } ],
+        "url": { "raw": "{{baseUrl}}/reviews/my-review/{{productId}}", "host": ["{{baseUrl}}"], "path": ["reviews","my-review","{{productId}}"] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"id\": \"my-review-uuid\", \"productId\": \"{{productId}}\", \"rating\": 4, \"title\": \"Good\", \"comment\": \"Worked\" }" } ]
+    },
+    {
+      "name": "Update My Review (auth)",
+      "request": {
+        "method": "PATCH",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" }, { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{ \"rating\": 4, \"title\": \"Updated title\", \"comment\": \"Updated comment\" }" },
+        "url": { "raw": "{{baseUrl}}/reviews/<REVIEW_UUID>", "host": ["{{baseUrl}}"], "path": ["reviews","<REVIEW_UUID>"] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"id\": \"<REVIEW_UUID>\", \"rating\": 4, \"title\": \"Updated title\", \"comment\": \"Updated comment\" }" } ]
+    },
+    {
+      "name": "Delete My Review (auth)",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" } ],
+        "url": { "raw": "{{baseUrl}}/reviews/<REVIEW_UUID>", "host": ["{{baseUrl}}"], "path": ["reviews","<REVIEW_UUID>"] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"success\": true }" } ]
+    },
+    {
+      "name": "Admin: List Reviews (admin)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" } ],
+        "url": { "raw": "{{baseUrl}}/admin/reviews?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin","reviews"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "20" } ] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"data\": [], \"page\": 1, \"limit\": 20, \"total\": 0 }" } ]
+    },
+    {
+      "name": "Admin: Update Review (admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" }, { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"approved\", \"rating\": 5 }" },
+        "url": { "raw": "{{baseUrl}}/admin/reviews/<REVIEW_UUID>", "host": ["{{baseUrl}}"], "path": ["admin","reviews","<REVIEW_UUID>"] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"id\": \"<REVIEW_UUID>\", \"status\": \"approved\" }" } ]
+    },
+    {
+      "name": "Admin: Delete Review (admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" } ],
+        "url": { "raw": "{{baseUrl}}/admin/reviews/<REVIEW_UUID>", "host": ["{{baseUrl}}"], "path": ["admin","reviews","<REVIEW_UUID>"] }
+      },
+      "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{ \"success\": true }" } ]
+    }
+  ]
+}

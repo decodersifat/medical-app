@@ -1,0 +1,463 @@
+{
+  "info": {
+    "_postman_id": "fa545899-1409-4c80-b6f0-c00e23e16219",
+    "name": "Admin Review",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50000685",
+    "_collection_link": "https://go.postman.co/collection/50000685-fa545899-1409-4c80-b6f0-c00e23e16219?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Admin - Expert Reviews Management",
+      "item": [
+        {
+          "name": "Get Expert Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/expert-reviews?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expert-reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Get Expert Reviews",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/expert-reviews?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "expert-reviews"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "X-Powered-By",
+                  "value": "Express"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "763"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"2fb-SynqfxwbDFbj+vUMHBFqU4hq3Jk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 04 Apr 2026 08:17:52 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": \"78d610a5-80bc-442d-8fda-701d120dc5be\",\n            \"rating\": 4,\n            \"reviewMessage\": \"Updated review message.\",\n            \"isActive\": true,\n            \"createdAt\": \"2026-04-04T08:17:26.273Z\",\n            \"updatedAt\": \"2026-04-04T08:17:46.223Z\",\n            \"reviewByInfo\": {\n                \"name\": \"Dr. Emily Rivera\",\n                \"profileImg\": \"https://example.com/images/emily-rivera-updated.jpg\",\n                \"designation\": \"Senior ER Physician\"\n            }\n        },\n        {\n            \"id\": \"6b49e912-3653-4fbb-8512-33c7b948f2cd\",\n            \"rating\": 5,\n            \"reviewMessage\": \"The training methodology is excellent and highly practical.\",\n            \"isActive\": true,\n            \"createdAt\": \"2026-04-04T08:16:12.036Z\",\n            \"updatedAt\": \"2026-04-04T08:16:12.036Z\",\n            \"reviewByInfo\": {\n                \"name\": \"Dr. Emily Rivera\",\n                \"profileImg\": \"https://example.com/images/emily-rivera.jpg\",\n                \"designation\": \"ER Physician\"\n            }\n        }\n    ],\n    \"meta\": {\n        \"page\": 1,\n        \"limit\": 10,\n        \"total\": 2,\n        \"totalPages\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Expert Review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"rating\": 5,\r\n  \"reviewMessage\": \"The training methodology is excellent and highly practical.\",\r\n  \"reviewerName\": \"Dr. Emily Rivera\",\r\n  \"reviewerProfileImg\": \"https://example.com/images/emily-rivera.jpg\",\r\n  \"reviewerDesignation\": \"ER Physician\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/expert-reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expert-reviews"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create Expert Review",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"rating\": 5,\r\n  \"reviewMessage\": \"The training methodology is excellent and highly practical.\",\r\n  \"reviewerName\": \"Dr. Emily Rivera\",\r\n  \"reviewerProfileImg\": \"https://example.com/images/emily-rivera.jpg\",\r\n  \"reviewerDesignation\": \"ER Physician\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/expert-reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "expert-reviews"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "X-Powered-By",
+                  "value": "Express"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "359"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"167-h30rq4GAeRzJjxZOra2MnDXVnw4\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 04 Apr 2026 08:16:19 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"22932348-904e-4ae3-8e74-10829010637f\",\n    \"rating\": 5,\n    \"reviewMessage\": \"The training methodology is excellent and highly practical.\",\n    \"isActive\": true,\n    \"createdAt\": \"2026-04-04T08:16:19.381Z\",\n    \"updatedAt\": \"2026-04-04T08:16:19.381Z\",\n    \"reviewByInfo\": {\n        \"name\": \"Dr. Emily Rivera\",\n        \"profileImg\": \"https://example.com/images/emily-rivera.jpg\",\n        \"designation\": \"ER Physician\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Expert Review By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expert-reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Get Expert Review By Id",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "expert-reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "X-Powered-By",
+                  "value": "Express"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "359"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"167-h30rq4GAeRzJjxZOra2MnDXVnw4\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 04 Apr 2026 08:16:53 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"22932348-904e-4ae3-8e74-10829010637f\",\n    \"rating\": 5,\n    \"reviewMessage\": \"The training methodology is excellent and highly practical.\",\n    \"isActive\": true,\n    \"createdAt\": \"2026-04-04T08:16:19.381Z\",\n    \"updatedAt\": \"2026-04-04T08:16:19.381Z\",\n    \"reviewByInfo\": {\n        \"name\": \"Dr. Emily Rivera\",\n        \"profileImg\": \"https://example.com/images/emily-rivera.jpg\",\n        \"designation\": \"ER Physician\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Expert Review",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"rating\": 4,\r\n  \"reviewMessage\": \"Updated review message.\",\r\n  \"reviewerName\": \"Dr. Emily Rivera\",\r\n  \"reviewerProfileImg\": \"https://example.com/images/emily-rivera-updated.jpg\",\r\n  \"reviewerDesignation\": \"Senior ER Physician\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expert-reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Update Expert Review",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"rating\": 4,\r\n  \"reviewMessage\": \"Updated review message.\",\r\n  \"reviewerName\": \"Dr. Emily Rivera\",\r\n  \"reviewerProfileImg\": \"https://example.com/images/emily-rivera-updated.jpg\",\r\n  \"reviewerDesignation\": \"Senior ER Physician\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "expert-reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "X-Powered-By",
+                  "value": "Express"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "338"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"152-Ru3KcFmL55YDJaRhQnqGPfuCoG0\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 04 Apr 2026 08:17:04 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"22932348-904e-4ae3-8e74-10829010637f\",\n    \"rating\": 4,\n    \"reviewMessage\": \"Updated review message.\",\n    \"isActive\": true,\n    \"createdAt\": \"2026-04-04T08:16:19.381Z\",\n    \"updatedAt\": \"2026-04-04T08:17:04.514Z\",\n    \"reviewByInfo\": {\n        \"name\": \"Dr. Emily Rivera\",\n        \"profileImg\": \"https://example.com/images/emily-rivera-updated.jpg\",\n        \"designation\": \"Senior ER Physician\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Expert Review",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expert-reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Delete Expert Review",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/expert-reviews/{{review_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "expert-reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "X-Powered-By",
+                  "value": "Express"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "48"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"30-wOk5kCJZ1K234ZvYl5KQ5//jpi8\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 04 Apr 2026 08:17:12 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Expert review deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

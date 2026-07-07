@@ -1,0 +1,318 @@
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
+import {
+  ContactInquiryType,
+  CreateContactUsDto,
+} from './dto/create-contact-us.dto';
+import { MailService } from 'src/common/services/mail.service';
+
+@Injectable()
+export class ContactUsService {
+  private readonly logger = new Logger(ContactUsService.name);
+  private readonly ses: SESv2Client;
+
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly mailService: MailService,
+  ) {
+    const region =
+      this.configService.get<string>('AWS_REGION') ||
+      this.configService.get<string>('AWS_S3_REGION');
+
+    const accessKeyId = this.configService.get<string>('AWS_ACCESS_KEY_ID');
+    const secretAccessKey = this.configService.get<string>(
+      'AWS_SECRET_ACCESS_KEY',
+    );
+
+    if (!region || !accessKeyId || !secretAccessKey) {
+      throw new Error('AWS SES configuration is missing.');
+    }
+
+    this.ses = new SESv2Client({
+      region,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+      },
+    });
+  }
+
+  async sendContactMessage(dto: CreateContactUsDto) {
+    const fromEmail = this.configService.get<string>('SES_FROM_EMAIL');
+    // const receiverEmail = this.configService.get<string>(
+    //   'SES_CONTACT_RECEIVER_EMAIL',
+    // );
+    const receiverEmail =
+      this.configService.get<string>('CONTACT_RECEIVER_EMAIL') ||
+      this.configService.get<string>('SES_CONTACT_RECEIVER_EMAIL') ||
+      this.configService.get<string>('ZOHO_CONTACT_RECEIVER_EMAIL');
+
+    // const enableAutoReply =
+    //   this.configService.get<string>('SES_ENABLE_AUTO_REPLY') === 'true';
+    const enableAutoReply =
+      this.configService.get<string>('CONTACT_ENABLE_AUTO_REPLY') === 'true' ||
+      this.configService.get<string>('SES_ENABLE_AUTO_REPLY') === 'true';
+
+    // if (!fromEmail || !receiverEmail) {
+    //   throw new BadRequestException(
+    //     'SES sender or receiver is not configured.',
+    //   );
+    // }
+
+    if (!receiverEmail) {
+      throw new BadRequestException(
+        'Contact receiver email is not configured.',
+      );
+    }
+
+    const inquiryLabel = this.getInquiryLabel(dto.inquiryType);
+
+    const normalizedMessage = dto.message
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map((line) => line.trim())
+      .join('\n')
+      .trim();
+
+    const formattedMessage = this.escapeHtml(normalizedMessage);
+
+    const adminHtml = `
+      <div style="margin:0;padding:0;background-color:#f4f7fb;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f7fb;padding:32px 16px;">
+          <tr>
+            <td align="center">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:720px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+                <tr>
+                  <td style="background:linear-gradient(135deg,#0f172a,#1d4ed8);padding:28px 32px;">
+                    <p style="margin:0 0 8px 0;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#bfdbfe;font-family:Arial,sans-serif;">Website Contact Form</p>
+                    <h1 style="margin:0;font-size:28px;line-height:36px;color:#ffffff;font-family:Arial,sans-serif;">New Contact Us Submission</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:32px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr>
+                        <td style="padding:0 0 16px 0;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                            <tr>
+                              <td style="padding:20px 24px;font-family:Arial,sans-serif;">
+                                <p style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Contact Details</p>
+                                <p style="margin:0 0 12px 0;font-size:15px;color:#0f172a;"><span style="display:inline-block;width:120px;font-weight:700;color:#334155;">Full Name:</span> ${this.escapeHtml(dto.fullName)}</p>
+                                <p style="margin:0 0 12px 0;font-size:15px;color:#0f172a;"><span style="display:inline-block;width:120px;font-weight:700;color:#334155;">Email:</span> <a href="mailto:${this.escapeHtml(dto.email)}" style="color:#2563eb;text-decoration:none;">${this.escapeHtml(dto.email)}</a></p>
+                                <p style="margin:0;font-size:15px;color:#0f172a;"><span style="display:inline-block;width:120px;font-weight:700;color:#334155;">Inquiry Type:</span> <span style="display:inline-block;background:#dbeafe;color:#1d4ed8;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;">${this.escapeHtml(inquiryLabel)}</span></p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+                            <tr>
+                              <td style="padding:20px 24px;font-family:Arial,sans-serif;">
+                                <p style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Message</p>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;font-size:15px;line-height:30px;color:#1e293b;white-space:pre-line;word-break:break-word;">${formattedMessage}</div>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    const userHtml = `
+      <div style="margin:0;padding:0;background-color:#f4f7fb;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f7fb;padding:32px 16px;">
+          <tr>
+            <td align="center">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:680px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+                <tr>
+                  <td style="background:linear-gradient(135deg,#0ea5e9,#2563eb);padding:28px 32px;">
+                    <h2 style="margin:0;font-size:26px;line-height:34px;color:#ffffff;font-family:Arial,sans-serif;">Thank you for contacting us</h2>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:32px;font-family:Arial,sans-serif;color:#1e293b;">
+                    <p style="margin:0 0 16px 0;font-size:15px;line-height:26px;">Hello ${this.escapeHtml(dto.fullName)},</p>
+                    <p style="margin:0 0 16px 0;font-size:15px;line-height:26px;">Thank you for reaching out to us. We received your inquiry regarding <strong>${this.escapeHtml(inquiryLabel)}</strong>.</p>
+                    <div style="margin:24px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;">
+                      <p style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;">Your Submitted Message</p>
+                      <div style="margin:0;font-size:15px;line-height:30px;color:#334155;white-space:pre-line;word-break:break-word;">${formattedMessage}</div>
+                    </div>
+                    <p style="margin:0 0 16px 0;font-size:15px;line-height:26px;">Our team will get back to you as soon as possible.</p>
+                    <p style="margin:24px 0 0 0;font-size:15px;line-height:26px;">Best regards,<br /><strong>Support Team</strong></p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    //     try {
+    //       await this.ses.send(
+    //         new SendEmailCommand({
+    //           FromEmailAddress: fromEmail,
+    //           ReplyToAddresses: [dto.email],
+    //           Destination: {
+    //             ToAddresses: [receiverEmail],
+    //           },
+    //           Content: {
+    //             Simple: {
+    //               Subject: {
+    //                 Data: `[Contact Us] ${inquiryLabel} - ${dto.fullName}`,
+    //               },
+    //               Body: {
+    //                 Html: { Data: adminHtml },
+    //                 Text: {
+    //                   Data: `New Contact Us Submission
+
+    // Full Name: ${dto.fullName}
+    // Email: ${dto.email}
+    // Inquiry Type: ${inquiryLabel}
+
+    // Message:
+    // ${normalizedMessage}`,
+    //                 },
+    //               },
+    //             },
+    //           },
+    //         }),
+    //       );
+
+    //       if (enableAutoReply) {
+    //         await this.ses.send(
+    //           new SendEmailCommand({
+    //             FromEmailAddress: fromEmail,
+    //             Destination: {
+    //               ToAddresses: [dto.email],
+    //             },
+    //             Content: {
+    //               Simple: {
+    //                 Subject: {
+    //                   Data: 'We received your message',
+    //                 },
+    //                 Body: {
+    //                   Html: { Data: userHtml },
+    //                   Text: {
+    //                     Data: `Hello ${dto.fullName},
+
+    // Thank you for contacting us regarding ${inquiryLabel}.
+
+    // Your message:
+    // ${normalizedMessage}
+
+    // Our team will get back to you soon.
+
+    // Best regards,
+    // Support Team`,
+    //                   },
+    //                 },
+    //               },
+    //             },
+    //           }),
+    //         );
+    //       }
+
+    //       return {
+    //         message: enableAutoReply
+    //           ? 'Your message has been sent successfully.'
+    //           : 'Your message has been sent successfully. Auto-reply is disabled in sandbox mode.',
+    //       };
+    //     } catch (error) {
+    //       this.logger.error(
+    //         'Failed to send contact email via SES',
+    //         error instanceof Error ? error.stack : String(error),
+    //       );
+
+    //       throw new InternalServerErrorException(
+    //         'Failed to send message. Please try again later.',
+    //       );
+    //     }
+
+    try {
+      await this.mailService.sendMail({
+        to: receiverEmail,
+        subject: `[Contact Us] ${inquiryLabel} - ${dto.fullName}`,
+        html: adminHtml,
+        text: `New Contact Us Submission
+
+Full Name: ${dto.fullName}
+Email: ${dto.email}
+Inquiry Type: ${inquiryLabel}
+
+Message:
+${normalizedMessage}`,
+      });
+
+      if (enableAutoReply) {
+        await this.mailService.sendMail({
+          to: dto.email,
+          subject: 'We received your message',
+          html: userHtml,
+          text: `Hello ${dto.fullName},
+
+Thank you for contacting us regarding ${inquiryLabel}.
+
+Your message:
+${normalizedMessage}
+
+Our team will get back to you soon.
+
+Best regards,
+Support Team`,
+        });
+      }
+
+      return {
+        message: enableAutoReply
+          ? 'Your message has been sent successfully.'
+          : 'Your message has been sent successfully. Auto-reply is disabled.',
+      };
+    } catch (error) {
+      this.logger.error(
+        'Failed to send contact email',
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      throw new InternalServerErrorException(
+        'Failed to send message. Please try again later.',
+      );
+    }
+  }
+
+  private getInquiryLabel(type: ContactInquiryType): string {
+    const labels: Record<ContactInquiryType, string> = {
+      [ContactInquiryType.GENERAL_INQUIRY]: 'General Inquiry',
+      [ContactInquiryType.ENROLLMENT]: 'Enrollment',
+      [ContactInquiryType.FACILITY_BOOKING]: 'Facility Booking',
+      [ContactInquiryType.TECHNICAL_SUPPORT]: 'Technical Support',
+      [ContactInquiryType.ORDER_INQUIRY]: 'Order Inquiry',
+    };
+
+    return labels[type];
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+}
